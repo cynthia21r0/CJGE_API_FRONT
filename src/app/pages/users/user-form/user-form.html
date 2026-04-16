@@ -1,0 +1,140 @@
+@if (isOpen) {
+  <div class="modal-backdrop" (click)="onBackdropClick($event)">
+    <div class="modal" role="dialog" aria-modal="true">
+
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 10a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 1114 0H3z"/>
+            </svg>
+          </div>
+          <h2 class="modal-title">{{ isEditMode ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+        </div>
+        <button type="button" class="modal-close" (click)="close()" aria-label="Cerrar">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" novalidate class="modal-body">
+
+        <div class="form-row">
+          <div class="field-group">
+            <label for="u-name">Nombre</label>
+            <input id="u-name" type="text" formControlName="name"
+              placeholder="Ej: María"
+              [class.error]="name.touched && name.invalid"
+              [class.valid]="name.touched && name.valid"/>
+            @if (name.touched && name.errors?.['required']) {
+              <span class="field-error">El nombre es obligatorio.</span>
+            }
+            @if (name.touched && name.errors?.['maxlength']) {
+              <span class="field-error">Máximo 200 caracteres.</span>
+            }
+            @if (name.touched && name.errors?.['invalidChars']) {
+              <span class="field-error">Solo letras y espacios.</span>
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="u-lastname">Apellido</label>
+            <input id="u-lastname" type="text" formControlName="lastname"
+              placeholder="Ej: García López"
+              [class.error]="lastname.touched && lastname.invalid"
+              [class.valid]="lastname.touched && lastname.valid"/>
+            @if (lastname.touched && lastname.errors?.['required']) {
+              <span class="field-error">El apellido es obligatorio.</span>
+            }
+            @if (lastname.touched && lastname.errors?.['invalidChars']) {
+              <span class="field-error">Solo letras y espacios.</span>
+            }
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="u-username">Nombre de usuario</label>
+          <input id="u-username" type="text" formControlName="username"
+            placeholder="Ej: maria.garcia"
+            [class.error]="username.touched && username.invalid"
+            [class.valid]="username.touched && username.valid"/>
+          @if (username.touched && username.errors?.['required']) {
+            <span class="field-error">El nombre de usuario es obligatorio.</span>
+          }
+          @if (username.touched && username.errors?.['maxlength']) {
+            <span class="field-error">Máximo 100 caracteres.</span>
+          }
+          @if (username.touched && username.errors?.['invalidChars']) {
+            <span class="field-error">Solo letras, números, puntos, guiones y @.</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="u-password">
+            Contraseña
+            @if (isEditMode) {
+              <span class="label-hint">— dejar vacío para no cambiarla</span>
+            }
+          </label>
+          <div class="input-wrapper">
+            <input id="u-password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Mínimo 8 caracteres"
+              [class.error]="password.touched && password.invalid"
+              [class.valid]="password.touched && password.valid"/>
+            <button type="button" class="toggle-pass" (click)="togglePassword()" tabindex="-1">
+              @if (showPassword) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              }
+            </button>
+          </div>
+          @if (password.touched && password.errors?.['required']) {
+            <span class="field-error">La contraseña es obligatoria.</span>
+          }
+          @if (password.touched && password.errors?.['minlength']) {
+            <span class="field-error">Mínimo 8 caracteres.</span>
+          }
+        </div>
+
+        @if (errorMessage) {
+          <div class="alert alert-error">
+            <span class="alert-icon">
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+            </span>
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="close()">Cancelar</button>
+          <button type="submit" class="btn-primary"
+            [disabled]="userForm.invalid || isLoading" [class.loading]="isLoading">
+            @if (isLoading) {
+              <span class="spinner"></span>
+              {{ isEditMode ? 'Guardando...' : 'Creando...' }}
+            } @else {
+              <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+              {{ isEditMode ? 'Guardar cambios' : 'Crear usuario' }}
+            }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+}
